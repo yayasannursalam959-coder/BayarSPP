@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pembayaran SPP - SDIT Tawakkal Nursalam</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Poppins',sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;}
+    .container{max-width:900px;margin:auto;padding:20px;}
+    h1,h2{color:#fff;text-align:center;margin-bottom:20px;text-shadow:0 2px 10px rgba(0,0,0,0.3);}
+    
+    /* Login */
+    #loginPage{background:rgba(255,255,255,0.95);padding:50px;border-radius:20px;box-shadow:0 20px 40px rgba(0,0,0,0.2);backdrop-filter:blur(10px);}
+    input{padding:16px;margin:12px 0;border:none;border-radius:12px;font-size:16px;background:#f8f9fa;color:#333;width:100%;}
+    button{background:linear-gradient(45deg,#00c9ff,#92fe9d);color:#fff;font-weight:600;cursor:pointer;transition:0.3s;box-shadow:0 5px 15px rgba(0,201,255,0.4);padding:16px;border:none;border-radius:12px;font-size:17px;width:100%;}
+    button:hover{transform:translateY(-3px);box-shadow:0 10px 25px rgba(0,201,255,0.6);}
+    
+    /* App */
+    #app{background:rgba(255,255,255,0.97);padding:30px;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,0.3);backdrop-filter:blur(15px);margin-top:20px;}
+    .header-app{display:flex;align-items:center;justify-content:center;gap:20px;margin-bottom:20px;}
+    .header-app img{height:80px;border-radius:50%;box-shadow:0 10px 30px rgba(0,0,0,0.3);}
+    .header-app h1{margin:0;font-size:28px;}
+    
+    table{width:100%;border-collapse:separate;border-spacing:0 10px;margin-top:20px;}
+    th{background:linear-gradient(45deg,#667eea,#764ba2);color:#fff;padding:15px;border-radius:12px;}
+    td{background:#f8f9fa;padding:12px;border-radius:12px;box-shadow:0 5px 15px rgba(0,0,0,0.05);}
+    .actions button{margin:5px;padding:8px 12px;border-radius:8px;font-size:14px;}
+    .edit{background:#f39c12;}
+    .hapus{background:#e74c3c;}
+    .kwitansi-btn{background:#00c9ff;}
+    
+    /* KWITANSI */
+    #kwitansi{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#1e3c72 0%,#2a5298 100%);z-index:9999;padding:40px;overflow-y:auto;}
+    .kwitansi-container{max-width:800px;margin:40px auto;background:#fff;border-radius:25px;box-shadow:0 30px 80px rgba(0,0,0,0.4);overflow:hidden;position:relative;}
+    .header-kwitansi{background:linear-gradient(45deg,#00c9ff,#92fe9d);padding:40px;text-align:center;color:#fff;display:flex;align-items:center;justify-content:center;gap:30px;}
+    .header-kwitansi img{height:100px;border-radius:50%;box-shadow:0 15px 40px rgba(0,0,0,0.4);}
+    .header-kwitansi h1{font-size:42px;font-weight:700;margin:0;}
+    .header-kwitansi p{font-size:18px;opacity:0.9;}
+    
+    .body-kwitansi{padding:50px;background:#fafafa;}
+    .grid-data{display:grid;grid-template-columns:1fr 1fr;gap:25px;font-size:18px;}
+    .item-label{font-weight:600;color:#2d3436;}
+    .item-value{font-weight:500;color:#0984e3;}
+    
+    .footer-kwitansi{padding:40px;background:#2d3436;color:#fff;text-align:center;}
+    .ttd{text-align:right;padding-right:80px;margin-top:30px;}
+    .ttd strong{font-size:20px;}
+    
+    #watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:180px;font-weight:900;color:rgba(0,201,255,0.15);pointer-events:none;user-select:none;z-index:1;text-shadow:0 0 30px rgba(0,201,255,0.3);}
+    
+    .print-btn{position:fixed;bottom:30px;right:30px;background:#00c9ff;color:#fff;padding:15px 30px;border:none;border-radius:50px;font-size:18px;font-weight:600;box-shadow:0 10px 30px rgba(0,201,255,0.5);cursor:pointer;z-index:10000;transition:0.3s;}
+    .print-btn:hover{transform:scale(1.1);}
+    .close-btn{position:fixed;top:30px;right:30px;background:#e74c3c;color:#fff;padding:10px 20px;border:none;border-radius:50px;cursor:pointer;z-index:10000;}
+    
+    @media print{
+      body *{visibility:hidden;}
+      #kwitansi,#kwitansi *{visibility:visible;}
+      #kwitansi{position:absolute;left:0;top:0;width:100%;height:100%;}
+      .print-btn,.close-btn{display:none !important;}
+      .kwitansi-container{box-shadow:none;margin:0;}
+    }
+    
+    .hidden{display:none;}
+    .logout{float:right;background:#e74c3c;padding:10px 20px;border-radius:12px;color:#fff;text-decoration:none;}
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- LOGIN -->
+  <div id="loginPage">
+    <h1>Login Bendahara SPP</h1>
+    <p style="text-align:center;color:#666;margin-bottom:20px;">SDIT Tawakkal Nursalam</p>
+    <input type="text" id="namaBendahara" placeholder="Nama Bendahara" required />
+    <input type="password" id="pass" placeholder="Password" required />
+    <button onclick="login()">Login</button>
+    <p style="color:red;margin-top:10px;display:none;" id="error">Nama atau password salah!</p>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" class="hidden">
+    <a href="#" class="logout" onclick="logout()">Logout</a>
+    
+    <div class="header-app">
+      <img src="https://sdittawakkal.sch.id/wp-content/uploads/2023/10/logo-sdit-tawakkal.png" alt="Logo SDIT Tawakkal Nursalam">
+      <h1>Pembayaran SPP</h1>
+    </div>
+    
+    <p style="text-align:center;color:#333;margin-bottom:20px;">
+      Selamat datang, <strong><span id="welcomeName">Bendahara</span></strong>
+    </p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:20px;">
+      <input type="text" id="nama" placeholder="Nama Siswa" required/>
+      <input type="text" id="nisn" placeholder="NISN" required/>
+      <select id="kelas"><option value="">Kelas</option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>VI</option></select>
+      <select id="bulan"><option value="">Bulan</option><option>Januari</option><option>Februari</option><option>Maret</option><option>April</option><option>Mei</option><option>Juni</option><option>Juli</option><option>Agustus</option><option>September</option><option>Oktober</option><option>November</option><option>Desember</option></select>
+      <input type="number" id="besaran" placeholder="Besaran SPP (Rp)" required/>
+      <input type="text" id="pembayar" placeholder="Nama Pembayar" required/>
+    </div>
+    <button onclick="tambahPembayaran()" style="margin-top:15px;width:100%;padding:15px;font-size:18px;">Tambah Pembayaran</button>
+
+    <h2 style="margin-top:30px;color:#333;">Daftar Pembayaran</h2>
+    <table id="tabel">
+      <thead><tr><th>No.</th><th>Nama</th><th>NISN</th><th>Kelas</th><th>Bulan</th><th>SPP</th><th>Pembayar</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- KWITANSI -->
+<div id="kwitansi">
+  <button class="close-btn" onclick="tutupKwitansi()">X</button>
+  <button class="print-btn" onclick="window.print()">Cetak Kwitansi</button>
+  
+  <div class="kwitansi-container">
+    <div id="watermark">LUNAS</div>
+    
+    <div class="header-kwitansi">
+      <img src="https://lh3.google.com/saves/AA8Ys27ifjegCPFFiI80CFcYrZdvoUGLH4cqwDdZm6M1OvcbRn-1liu8XUHcPnLHJp5g_NYBab3XznnFTmOekKRAiy6POGB9xdqYt08yGSQ4juksemmbE0TChThqMtLmrLzqktYEbe5i3i5ixjk9Q57_uU8Kzdg7=s204-w204-h192-n-k?authuser=0" alt="Logo">
+      <div>
+        <h1>BUKTI PEMBAYARAN SPP</h1>
+        <p>Lembaran ini sebagai bukti Pembayaran SPP yang sah</p>
+      </div>
+    </div>
+    
+    <div class="body-kwitansi">
+      <div class="grid-data">
+        <div><span class="item-label">Nama Siswa</span><br><span class="item-value" id="k_nama">-</span></div>
+        <div><span class="item-label">NISN</span><br><span class="item-value" id="k_nisn">-</span></div>
+        <div><span class="item-label">Kelas</span><br><span class="item-value" id="k_kelas">-</span></div>
+        <div><span class="item-label">Bulan</span><br><span class="item-value" id="k_bulan">-</span></div>
+        <div><span class="item-label">Tanggal Bayar</span><br><span class="item-value" id="k_tanggal">-</span></div>
+        <div><span class="item-label">Besaran SPP</span><br><span class="item-value" id="k_besaran">-</span></div>
+        <div><span class="item-label">Nama Pembayar</span><br><span class="item-value" id="k_pembayar">-</span></div>
+        <div><span class="item-label">Status</span><br><span class="item-value" style="color:#00c853;font-weight:700;">LUNAS</span></div>
+      </div>
+    </div>
+    
+    <div class="footer-kwitansi">
+      <div style="display:flex;justify-content:space-between;align-items:end;padding:0 50px;">
+        <div>
+          <p>Terima kasih atas pembayaran tepat waktu</p>
+          <p style="font-size:14px;margin-top:10px;">SDIT Tawakkal Nursalam</p>
+        </div>
+        <div class="ttd">
+          <p>Bendahara</p>
+          <br><br>
+          <strong id="ttdBendahara">Siti Kholifah</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PASSWORD_BENAR = "BayarSPP";
+let data = JSON.parse(localStorage.getItem("sppData")) || [];
+let namaBendahara = "";
+
+function login() {
+  const inputNama = document.getElementById("namaBendahara").value.trim();
+  const inputPass = document.getElementById("pass").value;
+
+  if (inputNama && inputPass === PASSWORD_BENAR) {
+    namaBendahara = inputNama;
+    document.getElementById("welcomeName").textContent = namaBendahara;
+    document.getElementById("ttdBendahara").textContent = namaBendahara;
+    
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+    tampilkanTabel();
+  } else {
+    document.getElementById("error").style.display = "block";
+  }
+}
+
+function logout(){
+  document.getElementById("loginPage").classList.remove("hidden");
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("namaBendahara").value = "";
+  document.getElementById("pass").value = "";
+  document.getElementById("error").style.display = "none";
+}
+
+function formatRupiah(angka){
+  return new Intl.NumberFormat("id-ID").format(angka);
+}
+
+function tampilkanTabel(){
+  const tbody = document.querySelector("#tabel tbody");
+  tbody.innerHTML = "";
+  data.forEach((item, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td>${item.nama}</td>
+      <td>${item.nisn}</td>
+      <td>${item.kelas}</td>
+      <td>${item.bulan}</td>
+      <td>Rp ${formatRupiah(item.besaran)}</td>
+      <td>${item.pembayar}</td>
+      <td>${item.tanggal}</td>
+      <td class="actions">
+        <button class="edit" onclick="editData(${i})">Edit</button>
+        <button class="hapus" onclick="hapusData(${i})">Hapus</button>
+        <button class="kwitansi-btn" onclick="cetakKwitansi(${i})">Kwitansi</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function tambahPembayaran(){
+  const nama = document.getElementById("nama").value.trim();
+  const nisn = document.getElementById("nisn").value.trim();
+  const kelas = document.getElementById("kelas").value;
+  const bulan = document.getElementById("bulan").value;
+  const besaran = parseInt(document.getElementById("besaran").value);
+  const pembayar = document.getElementById("pembayar").value.trim();
+  
+  if(!nama||!nisn||!kelas||!bulan||!besaran||!pembayar){
+    alert("Lengkapi semua data!");
+    return;
+  }
+  
+  const tanggal = new Date().toLocaleDateString("id-ID");
+  const item = {nama,nisn,kelas,bulan,besaran,pembayar,tanggal};
+  
+  if(editIndex >= 0){
+    data[editIndex] = item;
+    editIndex = -1;
+  } else {
+    data.push(item);
+  }
+  
+  localStorage.setItem("sppData", JSON.stringify(data));
+  resetForm();
+  tampilkanTabel();
+}
+
+let editIndex = -1;
+function editData(i){
+  const item = data[i];
+  document.getElementById("nama").value = item.nama;
+  document.getElementById("nisn").value = item.nisn;
+  document.getElementById("kelas").value = item.kelas;
+  document.getElementById("bulan").value = item.bulan;
+  document.getElementById("besaran").value = item.besaran;
+  document.getElementById("pembayar").value = item.pembayar;
+  editIndex = i;
+}
+
+function hapusData(i){
+  if(confirm("Hapus data ini?")){
+    data.splice(i,1);
+    localStorage.setItem("sppData", JSON.stringify(data));
+    tampilkanTabel();
+  }
+}
+
+function cetakKwitansi(i){
+  const item = data[i];
+  document.getElementById("k_nama").textContent = item.nama;
+  document.getElementById("k_nisn").textContent = item.nisn;
+  document.getElementById("k_kelas").textContent = item.kelas;
+  document.getElementById("k_bulan").textContent = item.bulan;
+  document.getElementById("k_tanggal").textContent = item.tanggal;
+  document.getElementById("k_besaran").textContent = "Rp " + formatRupiah(item.besaran);
+  document.getElementById("k_pembayar").textContent = item.pembayar;
+  document.getElementById("ttdBendahara").textContent = namaBendahara; // Pastikan nama tetap
+  document.getElementById("kwitansi").style.display = "block";
+}
+
+function tutupKwitansi(){
+  document.getElementById("kwitansi").style.display = "none";
+}
+
+function resetForm(){
+  document.getElementById("nama").value = "";
+  document.getElementById("nisn").value = "";
+  document.getElementById("kelas").value = "";
+  document.getElementById("bulan").value = "";
+  document.getElementById("besaran").value = "";
+  document.getElementById("pembayar").value = "";
+  editIndex = -1;
+}
+</script>
+</body>
+</html>
